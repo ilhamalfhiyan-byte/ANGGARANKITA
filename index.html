@@ -99,7 +99,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const idOf = (b, n) => `${b}__${String(n).trim().toLowerCase()}`;
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2,"0")).join("");
-let ANGGOTA = Array.from({length:52}, (_, i) => `Anggota ${String(i + 1).padStart(2, "0")}`);
+let ANGGOTA = ["Aroihan","Argian","Ilham","Dede","Fariz","Epul","Fakhri","Agung","Lala","Aini","Navisha","Rifa","Shufi","Khaleeda","Rijal","Zahran","Hifzhan","Syabil","Agis","Indri","Sultan","Rere","Fatih B","Andin","Aqeela","Tuntun","Destri","Afri","Raya","Nadia","Risma","Indah","Jalal","Amira","Diaz","Fatih K","Nabil","Oeng","Avril","Anggi","Miya","Icus","Keisha","Mulyana","Rafi","Tardi","Ali","Fadil","Azizah Slowmo","Tiara","Nayla","Kahfi"];
 let N = ANGGOTA.length; let NOM = 20000; let START = "2026-09"; let KONTAK = [];
 let kas = []; let logs = []; let keluar = []; let QRIS = "";
 let per = (() => { try { return localStorage.getItem("kasPer") || "2026-12"; } catch (_) { return "2026-12"; } })();
@@ -107,7 +107,7 @@ let tab = "beranda"; let admin = false; let me = "anggota"; let loaded = false; 
 /* ---------- sinkron online ---------- */
 function stat(ok){ $("stat").innerHTML = `<i class="dot ${ok?"on":"off"}"></i>${ok?"online":"offline"}`; }
 function note(t){ const n=$("note"); n.textContent=t; n.classList.remove("hid"); clearTimeout(noteT); noteT=setTimeout(()=>n.classList.add("hid"),4500); }
-function applyCfg(c){ if(c&&c.anggota&&c.anggota.length) ANGGOTA=c.anggota; if(c&&c.nominal) NOM=c.nominal; if(c&&c.mulai) START=c.mulai; if(c&&Array.isArray(c.kontak)) KONTAK=c.kontak; N=ANGGOTA.length; }
+function applyCfg(c){ if(c&&c.anggota&&c.anggota.length && !String(c.anggota[0]).includes("Anggota 0")) ANGGOTA=c.anggota; if(c&&c.nominal) NOM=c.nominal; if(c&&c.mulai) START=c.mulai; if(c&&Array.isArray(c.kontak)) KONTAK=c.kontak; N=ANGGOTA.length; }
 // Tarik data terbaru. Return true=berubah, false=sama, null=gagal. Data lokal tidak boleh dikirim sebelum tarik pertama sukses.
 async function tarik(){ try{ const r=await fetch(NPOINT_URL+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error(r.status); const v=(await r.json())||{}; stat(true); const s=JSON.stringify(v); loaded=true; if(s===lastSync) return false; kas=Array.isArray(v.kas)?v.kas:[]; logs=Array.isArray(v.logs)?v.logs:[]; keluar=Array.isArray(v.keluar)?v.keluar:[]; QRIS=typeof v.qris==="string"?v.qris:""; if(v.cfg) applyCfg(v.cfg); lastSync=s; return true; }catch(e){ stat(false); return null; } }
 async function tulis(){ const body=JSON.stringify({kas,logs,keluar,qris:QRIS,cfg:{anggota:ANGGOTA,nominal:NOM,mulai:START,kontak:KONTAK}}); const r=await fetch(NPOINT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body}); if(!r.ok) throw new Error(r.status); lastSync=body; }
